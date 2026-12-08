@@ -64,7 +64,9 @@ builder.Services.AddOptions<JwtOptions>().BindConfiguration(JwtOptions.Section)
 builder.Services.AddOptions<AppLinkOptions>().BindConfiguration(AppLinkOptions.Section).ValidateOnStart();
 builder.Services.AddOptions<SmtpOptions>().BindConfiguration(SmtpOptions.Section);
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<PermissionService>();
+builder.Services.AddHostedService<Bookollab.Api.Infrastructure.MasterAccountSeeder>();
 builder.Services.AddSingleton<ScenePresence>();
 builder.Services.AddSingleton<Bookollab.Api.Features.Presence.PresenceTracker>();
 builder.Services.AddScoped<NotificationService>();

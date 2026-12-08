@@ -20,17 +20,27 @@ public sealed record MemberAccess(Community Community, Membership Membership, Co
 }
 
 /// <summary>Central place for community permission checks (used by endpoints and, later, the scene hub).</summary>
-public sealed class PermissionService(AppDbContext db)
+public sealed class PermissionService(AppDbContext db, IHttpContextAccessor http)
 {
     public Task<Community?> FindCommunityAsync(string slug, CancellationToken ct) =>
         db.Communities.SingleOrDefaultAsync(c => c.Slug == slug, ct);
+
+    /// <summary>The platform's master account is outside the common rules (see <see cref="GlobalRoles.Master"/>).</summary>
+    private bool IsMaster(Guid userId) =>
+        http.HttpContext?.User is { Identity.IsAuthenticated: true } p && p.IsInRole(GlobalRoles.Master) && p.UserId() == userId;
 
     public async Task<MemberAccess?> GetAccessAsync(Community community, Guid userId, CancellationToken ct)
     {
         var membership = await db.Memberships
             .Include(m => m.Role)
             .SingleOrDefaultAsync(m => m.CommunityId == community.Id && m.UserId == userId, ct);
-        return membership is null ? null : new MemberAccess(community, membership, membership.Role);
+        if (!IsMaster(userId)) return membership is null ? null : new MemberAccess(community, membership, membership.Role);
+
+        // Master: every permission, ranked above every role, member or not (a stand-in membership is never saved).
+        var owner = await db.CommunityRoles.AsNoTracking().FirstAsync(r => r.CommunityId == community.Id && r.BaseKind == BaseRoleKind.Owner, ct);
+        var role = new CommunityRole { Name = "Master", BaseKind = BaseRoleKind.Owner, Permissions = CommunityPermission.All, Position = -1, CommunityId = community.Id };
+        membership ??= new Membership { CommunityId = community.Id, UserId = userId, RoleId = owner.Id, Role = role };
+        return new MemberAccess(community, membership, role);
     }
 
     public async Task<MemberAccess?> GetAccessAsync(Guid communityId, Guid userId, CancellationToken ct)

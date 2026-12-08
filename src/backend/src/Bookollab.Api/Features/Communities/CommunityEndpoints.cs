@@ -84,11 +84,12 @@ public static partial class CommunityEndpoints
     private static async Task<IResult> Discover(string? search, ClaimsPrincipal user, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         // Only invite-only (private) communities are hidden; "request" ones are public but need staff approval to join.
-        var query = db.Communities.Where(c => c.JoinPolicy != JoinPolicy.InviteOnly);
+        var isMaster = user.IsInRole(Infrastructure.GlobalRoles.Master);
+        var query = db.Communities.Where(c => isMaster || c.JoinPolicy != JoinPolicy.InviteOnly);
         var birth = await db.Users.Where(u => u.Id == user.UserId()).Select(u => u.BirthDate).SingleAsync(ct);
         var age = AgeOn(birth, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
-        if (age < 18) query = query.Where(c => c.ContentRating != ContentRating.Eighteen);
-        if (age < 16) query = query.Where(c => c.ContentRating == ContentRating.Free);
+        if (age < 18 && !isMaster) query = query.Where(c => c.ContentRating != ContentRating.Eighteen);
+        if (age < 16 && !isMaster) query = query.Where(c => c.ContentRating == ContentRating.Free);
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = $"%{search.Trim()}%";

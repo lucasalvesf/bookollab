@@ -229,6 +229,14 @@ Pedido do usuário em `docs-aux/prompt aux/prompt/prompt melhorias13-11-26.md`.
   - as cores secundárias que dá para trocar são destaque, destaque suave, texto sobre destaque suave, fundo, superfície, superfície alternativa, barra lateral, bordas e texto secundário;
   - no celular, o recorte usa o do próprio sistema.
 
+### Decisão de 2026-12-08: conta Master
+Pedido do usuário: um usuário "master", fora das regras comuns, para criar e mexer no que quiser por dentro de qualquer comunidade.
+- É um **cargo global** da plataforma (papel `Master` do Identity, vai no token de login). Só existe quando o dono da plataforma configura a conta; não há tela para criar masters.
+- **Acesso:** em qualquer comunidade (mesmo sem ser membro, inclusive só por convite e +18) o Master tem **todas as permissões** e fica **acima de todos os cargos**, então gerencia membros, cargos, conteúdo, moderação e configurações. No Descobrir ele vê todas as comunidades.
+- **Limites que continuam:** o Dono de uma comunidade não pode ser removido nem banido (nem pelo Master); o Master não escreve "como" o personagem de outra pessoa; tudo que ele faz entra no registro de moderação como qualquer ação.
+- **Conta:** criada na subida da API a partir de `Master:Email`, `Master:UserName` e `Master:Password` (dev: `dotnet user-secrets`; produção: variáveis de ambiente `Master__Email` etc.). A senha **nunca** vai para o repositório.
+- *A confirmar pelo usuário:* se a Staff Global (Marco 3/4) vai usar o mesmo mecanismo de papéis globais.
+
 ### Decisões de 2026-12-08: moderação completa (Marco 3, parte 1)
 Pedido do usuário: seguir o Marco 3 pela moderação. Implementado:
 - **Denúncias:** qualquer membro denuncia um post, mensagem de chat/cena, personagem, ficha ou membro, escolhendo o motivo no menu "Denunciar". Não dá para denunciar o próprio conteúdo; denúncia repetida e ainda aberta é ignorada. Quem tem **Moderar conteúdo** recebe notificação e analisa na fila (Moderação → Denúncias): *Ignorar*, *Resolver*, *Remover conteúdo* (posts e mensagens), *Silenciar autor* ou *Banir autor*. Quem denunciou é avisado do resultado.

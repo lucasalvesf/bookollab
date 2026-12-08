@@ -118,3 +118,7 @@ Decisões de produto em `docs/visao-produto.md` → "Visual e navegação do app
 
 ## Convenções de código
 A detalhar no scaffold. Desde já: código, identificadores e mensagens de commit em inglês.
+
+## Conta Master
+- Papel global `Master` (`GlobalRoles.Master`, Identity). `PermissionService.GetAccessAsync` devolve a ele um cargo "Master" com todas as permissões e posição -1 em qualquer comunidade (a associação de mentira nunca é salva).
+- Criada por `MasterAccountSeeder` na subida da API, se existirem `Master:Email` e `Master:Password`. Dev: `dotnet user-secrets set "Master:Email" "..." --project backend/src/Bookollab.Api` (idem `Master:Password`, `Master:UserName`). Nunca commitar a senha.
