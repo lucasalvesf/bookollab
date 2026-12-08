@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
-import { ArrowRight, AtSign, BellOff, Check, CheckCheck, DoorOpen, FileCheck2, FilePen, Globe, Hourglass, Mail, UserPlus, UserRoundCheck, X, type LucideIcon } from 'lucide-react-native';
+import { ArrowRight, AtSign, BellOff, Check, CheckCheck, DoorOpen, FileCheck2, FilePen, Globe, Hourglass, Mail, ShieldAlert, UserPlus, UserRoundCheck, X, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
@@ -27,6 +27,7 @@ const ICONS: Record<Notification['type'], LucideIcon> = {
   ChapterApproval: FilePen,
   ChapterDecision: FileCheck2,
   RemovedFromCommunity: DoorOpen,
+  Moderation: ShieldAlert,
 };
 
 const timeFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });

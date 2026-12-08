@@ -37,8 +37,8 @@
 - Aprovação de Capítulos por jogador específico (no Marco 2 vale para a comunidade toda ou por cargo)
 - Personalização completa: visual, locais de cena, terminologia
 - Regras de personagem: limites e inatividade com consequência escolhida pela staff
-- Moderação completa: denúncias, silenciar/suspender, banir, registro de moderação
-- Classificação de conteúdo da comunidade (Livre/+16/+18)
+- [x] Moderação completa: denúncias, silenciar/suspender, banir, registro de moderação (2026-12-08)
+- [x] Classificação de conteúdo da comunidade (Livre/+16/+18), com idade e declaração na entrada (2026-12-08)
 - Painel da Staff Global, parte 1: moderação global, padrões de comunidade nova, cargos da Staff Global
 
 ## Marco 4 — Social e engajamento → **lançamento público**

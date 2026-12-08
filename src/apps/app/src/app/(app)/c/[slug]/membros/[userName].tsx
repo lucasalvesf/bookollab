@@ -10,6 +10,7 @@ import { EntryTile } from '@/components/feed';
 import { Empty, Loadable, Page, Row, Tag } from '@/components/layout';
 import { NameChip } from '@/components/links';
 import { MoreButton, useCopyLink, useMenu, type MenuItem } from '@/components/menu';
+import { useModeration } from '@/components/moderation';
 import { ProfileHero, StatRow, TabBar } from '@/components/profile-header';
 import { presenceLabel } from '@/lib/date';
 import { IconButton } from '@/components/ui';
@@ -33,6 +34,8 @@ export default function CommunityProfileScreen() {
   const [tab, setTab] = useState<Tab>('sheets');
   const community = useQuery({ queryKey: ['community', slug], queryFn: () => unwrap(api.GET('/communities/{slug}', { params: { path: { slug } } })) });
   const canRemove = community.data?.me?.permissions.includes('ManageMembers') ?? false;
+  const canModerate = community.data?.me?.permissions.includes('ModerateMembers') ?? false;
+  const { reportItem, sanctionItems } = useModeration(slug);
   const profile = useQuery({
     queryKey: ['community-profile', slug, userName],
     queryFn: () => unwrap(api.GET('/communities/{slug}/members/{userName}', { params: { path: { slug, userName } } }), 'Perfil não encontrado.'),
@@ -55,6 +58,8 @@ export default function CommunityProfileScreen() {
           { label: 'Editar meu perfil aqui', icon: Pencil, hidden: !p.isMe, onPress: () => router.push({ pathname: '/c/[slug]/perfil', params: { slug } }) },
           { label: 'Ver perfil global', icon: Globe, onPress: () => router.push({ pathname: '/u/[userName]', params: { userName: p.userName } }) },
           { label: 'Copiar link', icon: Link2, onPress: () => void copyLink(`/c/${slug}/membros/${p.userName}`) },
+          { ...reportItem('Member', p.userId), hidden: p.isMe },
+          ...sanctionItems(p.userId, p.nickname, canModerate && !p.isMe && p.baseKind !== 'Owner'),
           ...(!p.isMe && p.baseKind !== 'Owner' && canRemove
             ? (['separator', {
                 label: 'Remover da comunidade',

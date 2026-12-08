@@ -35,6 +35,8 @@ public enum CommunityPermission : long
     ViewRevisionHistory = 1L << 41,
     /// <summary>Pin posts in the bar under the community header.</summary>
     PinPosts = 1L << 42,
+    /// <summary>Mute, ban and read the moderation log (reports are handled with ModerateContent).</summary>
+    ModerateMembers = 1L << 43,
 
     All = ~0L,
 }
@@ -60,7 +62,8 @@ public static class DefaultRolePermissions
         | CommunityPermission.ManageCharacters
         | CommunityPermission.ModerateContent
         | CommunityPermission.ViewRevisionHistory
-        | CommunityPermission.PinPosts;
+        | CommunityPermission.PinPosts
+        | CommunityPermission.ModerateMembers;
 
     public const CommunityPermission Owner = CommunityPermission.All;
 

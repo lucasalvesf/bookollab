@@ -4,6 +4,7 @@ using Bookollab.Api.Domain.Users;
 using Bookollab.Api.Features.Auth;
 using Bookollab.Api.Features.Chapters;
 using Bookollab.Api.Features.Profile;
+using Bookollab.Api.Features.Moderation;
 using Bookollab.Api.Features.Scenes;
 using Bookollab.Api.Features.Uploads;
 using Bookollab.Api.Infrastructure.Storage;
@@ -155,6 +156,7 @@ app.MapPresenceEndpoints();
 app.MapCommunityHomeEndpoints();
 app.MapLinkEndpoints();
 app.MapPageEndpoints();
+app.MapModerationEndpoints();
 app.MapHub<SceneHub>("/hubs/scenes");
 
 app.Run();

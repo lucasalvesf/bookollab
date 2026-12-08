@@ -229,6 +229,16 @@ Pedido do usuário em `docs-aux/prompt aux/prompt/prompt melhorias13-11-26.md`.
   - as cores secundárias que dá para trocar são destaque, destaque suave, texto sobre destaque suave, fundo, superfície, superfície alternativa, barra lateral, bordas e texto secundário;
   - no celular, o recorte usa o do próprio sistema.
 
+### Decisões de 2026-12-08: moderação completa (Marco 3, parte 1)
+Pedido do usuário: seguir o Marco 3 pela moderação. Implementado:
+- **Denúncias:** qualquer membro denuncia um post, mensagem de chat/cena, personagem, ficha ou membro, escolhendo o motivo no menu "Denunciar". Não dá para denunciar o próprio conteúdo; denúncia repetida e ainda aberta é ignorada. Quem tem **Moderar conteúdo** recebe notificação e analisa na fila (Moderação → Denúncias): *Ignorar*, *Resolver*, *Remover conteúdo* (posts e mensagens), *Silenciar autor* ou *Banir autor*. Quem denunciou é avisado do resultado.
+- **Silenciar/suspender:** nova permissão **Moderar membros** (categoria Moderação, ligada para Moderadores, inclusive nas comunidades existentes). Silenciado não escreve em cenas/chats nem publica posts até o fim do prazo (1 hora, 1 dia, 7 dias ou 30 dias; a API aceita de 1 minuto a 1 ano). Pode ser liberado antes em Moderação → Silenciados e banidos.
+- **Banir:** remove o membro e impede a volta (entrada aberta, pedido e convite são barrados). Desbanir devolve o direito de pedir para entrar. "Remover da comunidade" continua existindo como expulsão simples.
+- **Hierarquia:** só se pune quem tem cargo abaixo do seu; o Dono e o próprio usuário nunca.
+- **Registro de moderação:** toda ação (silenciar, liberar, banir, desbanir, remover conteúdo, resolver/ignorar denúncia, mudar classificação) fica registrada com quem fez, em quem, quando e por quê.
+- **Classificação de conteúdo:** Livre, +16 ou +18, escolhida por quem gerencia a comunidade. O cadastro guarda a data de nascimento: menores não veem comunidades acima da idade no Descobrir e não entram nelas; para entrar numa +18 o usuário também **declara ser maior de 18** (convite ou entrada direta). Verificação por documento fica para o futuro.
+- *Decisões de implementação, a confirmar pelo usuário:* os motivos de denúncia são uma lista fixa (sem texto livre); a moderação não pode silenciar ou banir quem tem cargo igual ou acima; denúncias contra conteúdo de personagens/fichas/membros só podem ser resolvidas ou ignoradas (a remoção do conteúdo é feita na própria página).
+
 ## Personalização da comunidade
 Tudo disponível desde o lançamento:
 - **Visual:** capa, ícone, cores/tema, fonte.

@@ -345,6 +345,7 @@ public static partial class SceneEndpoints
         var (scene, access, error) = await LoadAsync(id, user, db, perms, ct);
         if (error is not null) return error;
         if (scene!.Status != SceneStatus.Open) return Problems.Conflict("Esta cena já foi encerrada.", "scene_closed");
+        if (access!.MutedProblem(clock) is { } muted) return muted;
         var content = req.Content?.Trim() ?? "";
         var attachment = string.IsNullOrWhiteSpace(req.AttachmentKey) ? null : req.AttachmentKey;
         if (content.Length > MaxActionLength || (content.Length == 0 && attachment is null))

@@ -55,3 +55,18 @@ public static class Problems
     public static IResult Validation(string field, string message) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 }
+
+public static class MuteExtensions
+{
+    /// <summary>A problem response when the member is muted (moderation), otherwise null.</summary>
+    public static IResult? MutedProblem(this MemberAccess access, TimeProvider clock)
+    {
+        var until = access.Membership.MutedUntil;
+        if (until is null || until <= clock.GetUtcNow()) return null;
+        var reason = string.IsNullOrWhiteSpace(access.Membership.MuteReason) ? "" : $" Motivo: {access.Membership.MuteReason}";
+        return TypedResults.Problem(
+            detail: $"Você está silenciado nesta comunidade até {until.Value.ToLocalTime():dd/MM HH:mm}.{reason}",
+            statusCode: StatusCodes.Status403Forbidden,
+            extensions: new Dictionary<string, object?> { ["code"] = "muted" });
+    }
+}

@@ -12,6 +12,7 @@ import { Avatar } from '@/components/avatar';
 import { FormFooter } from '@/components/form';
 import { Loadable, Page, Section, Tag } from '@/components/layout';
 import { NameChip, NameLink, useFeatureMenu } from '@/components/links';
+import { useModeration } from '@/components/moderation';
 import { ContextMenu, MoreButton, useCopyLink, useMenu, type MenuItem } from '@/components/menu';
 import { MusicPlayer } from '@/components/music-player';
 import { PostEditor, type PostDraft } from '@/components/post-editor';
@@ -41,6 +42,7 @@ export default function ChapterScreen() {
   const chapter = useQuery({ queryKey: key, queryFn: () => unwrap(api.GET('/chapters/{id}', { params: { path: { id } } }), 'Post não encontrado.') });
   useDeclareCommunity(chapter.data?.communitySlug);
   const featureMenu = useFeatureMenu(chapter.data?.communitySlug, !!chapter.data?.canFeature);
+  const { reportItem } = useModeration(chapter.data?.communitySlug ?? '');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<PostDraft>({ title: '', content: '', coverKey: null, backgroundKey: null, musicUrl: '' });
   const [problem, setProblem] = useState<unknown>();
@@ -95,6 +97,7 @@ export default function ChapterScreen() {
     { label: 'Responder com um capítulo', icon: Reply, hidden: c.status !== 'Published', onPress: () => router.push({ pathname: '/c/[slug]/capitulos/novo', params: replyParams(c) }) },
     { label: `Editar ${noun(c)}`, icon: Pencil, hidden: !c.canEdit, onPress: () => startEditing(c) },
     ...featureMenu('Post', c.id),
+    { ...reportItem('Chapter', c.id), hidden: c.status !== 'Published' || c.canEdit },
     { label: showHistory ? 'Ocultar histórico de edições' : 'Histórico de edições', icon: History, hidden: !(c.canViewRevisions && c.editedAt), onPress: () => setShowHistory((v) => !v) },
     { label: 'Abrir a comunidade', icon: Compass, onPress: () => router.push({ pathname: '/c/[slug]', params: { slug: c.communitySlug } }) },
     'separator',

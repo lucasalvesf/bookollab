@@ -22,6 +22,7 @@ import {
   UserMinus,
   UserRound,
   Users,
+  Check,
   X,
 } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
@@ -39,6 +40,7 @@ import { useCommunityMenu } from '@/components/community-menu';
 import { useFeatureMenu } from '@/components/links';
 import { Carousel, ChatCard, EntryTile, FeedSection } from '@/components/feed';
 import { Empty, Loadable, Page, Row, Tag } from '@/components/layout';
+import { useModeration } from '@/components/moderation';
 import { ContextMenu, MoreButton, useCopyLink, useMenu, type MenuItem } from '@/components/menu';
 import { PillScroller } from '@/components/pill-scroller';
 import { useOpenTarget } from '@/components/community-drawer';
@@ -52,7 +54,7 @@ type Community = components['schemas']['CommunityDetail'];
 type Post = components['schemas']['ChapterSummary'];
 type Pinned = components['schemas']['PinnedPostDto'];
 
-const STAFF = ['ManageMembers', 'CreateInvites', 'ManageCommunity', 'ModerateContent', 'ArrangeSections', 'PinPosts'];
+const STAFF = ['ManageMembers', 'CreateInvites', 'ManageCommunity', 'ModerateContent', 'ArrangeSections', 'PinPosts', 'ModerateMembers'];
 /** From this window width the home splits in two when a section is opened. */
 const SPLIT = 1100;
 
@@ -85,6 +87,7 @@ function usePinMenu(slug: string, pins: Pinned[], canPin: boolean) {
 
 /** Community home (Amino-like): cover and identity, pinned posts, the sections, and a split view on wide screens. */
 export default function CommunityScreen() {
+  const { openMenu: openConfirm } = useMenu();
   const styles = useStyles();
   const { colors } = useTheme();
   const { slug, tab: tabParam, big: bigParam } = useLocalSearchParams<{ slug: string; tab?: string; big?: string }>();
@@ -119,7 +122,7 @@ export default function CommunityScreen() {
     if (validTab(tabParam)) setTab(validTab(tabParam));
   }
   const join = useMutation({
-    mutationFn: () => unwrap(api.POST('/communities/{slug}/join', { params: { path: { slug } } })),
+    mutationFn: (confirmAge?: boolean) => unwrap(api.POST('/communities/{slug}/join', { params: { path: { slug }, query: { confirmAge } } })),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['community', slug] });
       void queryClient.invalidateQueries({ queryKey: ['my-communities'] });
@@ -209,7 +212,7 @@ export default function CommunityScreen() {
                   <Notice kind="info">Esta comunidade só aceita membros por convite.</Notice>
                 ) : (
                   <View style={styles.joinButton}>
-                    <Button title={c.joinPolicy === 'Open' ? 'Entrar na comunidade' : 'Pedir para entrar'} icon={Plus} onPress={() => join.mutate()} loading={join.isPending} />
+                    <Button title={c.joinPolicy === 'Open' ? 'Entrar na comunidade' : 'Pedir para entrar'} icon={Plus} onPress={() => (c.contentRating === 'Eighteen' ? openConfirm([{ label: 'Tenho 18 anos ou mais', icon: Check, onPress: () => join.mutate(true) }, { label: 'Cancelar', icon: X, onPress: () => undefined }], undefined, 'Comunidade +18: confirme sua maioridade') : join.mutate(undefined))} loading={join.isPending} />
                   </View>
                 )}
               </View>
@@ -583,6 +586,7 @@ function SectionList({ section, community: c, perms, pins, narrow }: { section: 
   const [term, setTerm] = useState('');
   const [kind, setKind] = useState<'all' | 'Chapter' | 'Blog'>('all');
   const featureMenu = useFeatureMenu(slug, perms.has('ModerateContent'));
+  const { reportItem, sanctionItems } = useModeration(slug);
   const pinMenu = usePinMenu(slug, pins, perms.has('PinPosts'));
   const q = normalize(term.trim());
   const match = (...parts: (string | null | undefined)[]) => !q || normalize(parts.filter(Boolean).join(' ')).includes(q);
@@ -687,6 +691,7 @@ function SectionList({ section, community: c, perms, pins, narrow }: { section: 
                       { label: 'Responder com um capítulo', icon: Reply, hidden: ch.status !== 'Published', onPress: () => router.push({ pathname: '/c/[slug]/capitulos/novo', params: { slug, replyTo: ch.id, ...(ch.characterId ? { mention: ch.characterId } : {}) } }) },
                       ...(ch.status === 'Published' ? [...featureMenu('Post', ch.id), ...pinMenu(ch.id)] : []),
                       'separator',
+                      { ...reportItem('Chapter', ch.id), hidden: ch.status !== 'Published' },
                       { label: 'Copiar link', icon: Link2, onPress: () => void copyLink(`/capitulos/${ch.id}`) },
                     ];
                     return (
@@ -762,6 +767,8 @@ function SectionList({ section, community: c, perms, pins, narrow }: { section: 
                     const menu: MenuItem[] = [
                       { label: 'Ver perfil na comunidade', icon: UserRound, onPress: () => router.push({ pathname: '/c/[slug]/membros/[userName]', params: { slug, userName: m.userName } }) },
                       { label: 'Ver perfil global', icon: ArrowRight, onPress: () => router.push({ pathname: '/u/[userName]', params: { userName: m.userName } }) },
+                      reportItem('Member', m.userId),
+                      ...sanctionItems(m.userId, m.displayName, perms.has('ModerateMembers') && m.baseKind !== 'Owner'),
                       ...(perms.has('ManageMembers') && m.baseKind !== 'Owner' ? (['separator', { label: 'Remover da comunidade', icon: UserMinus, danger: true, onPress: () => void removeMember(m.userId, m.displayName) }] as MenuItem[]) : []),
                     ];
                     const seen = presenceLabel(m.presence);

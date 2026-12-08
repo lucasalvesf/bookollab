@@ -81,10 +81,14 @@ public static partial class CommunityEndpoints
         return TypedResults.Created($"/communities/{slug}", ToDetail(community, 1, owner, false));
     }
 
-    private static async Task<IResult> Discover(string? search, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> Discover(string? search, ClaimsPrincipal user, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         // Only invite-only (private) communities are hidden; "request" ones are public but need staff approval to join.
         var query = db.Communities.Where(c => c.JoinPolicy != JoinPolicy.InviteOnly);
+        var birth = await db.Users.Where(u => u.Id == user.UserId()).Select(u => u.BirthDate).SingleAsync(ct);
+        var age = AgeOn(birth, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+        if (age < 18) query = query.Where(c => c.ContentRating != ContentRating.Eighteen);
+        if (age < 16) query = query.Where(c => c.ContentRating == ContentRating.Free);
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = $"%{search.Trim()}%";
@@ -136,12 +140,14 @@ public static partial class CommunityEndpoints
         return TypedResults.Ok(ToDetail(community, memberCount, access?.Role, pending));
     }
 
-    private static async Task<IResult> Join(string slug, ClaimsPrincipal user, AppDbContext db, PermissionService perms, CancellationToken ct)
+    private static async Task<IResult> Join(string slug, bool? confirmAge, ClaimsPrincipal user, AppDbContext db, PermissionService perms, TimeProvider clock, CancellationToken ct)
     {
         var community = await perms.FindCommunityAsync(slug, ct);
         if (community is null) return Problems.NotFound("Comunidade não encontrada.");
         var userId = user.UserId();
         if (await perms.GetAccessAsync(community, userId, ct) is not null) return TypedResults.Ok(new JoinResponse("member"));
+
+        if (await EntryBlockAsync(db, community, userId, confirmAge == true, clock, ct) is { } blocked) return blocked;
 
         switch (community.JoinPolicy)
         {
@@ -274,7 +280,7 @@ public static partial class CommunityEndpoints
         return TypedResults.Ok(new InvitePreview(code, community.Slug, community.Name, community.Description, invite.IsUsable(clock.GetUtcNow()), member));
     }
 
-    private static async Task<IResult> AcceptInvite(string code, ClaimsPrincipal user, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> AcceptInvite(string code, bool? confirmAge, ClaimsPrincipal user, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var invite = await db.Invites.SingleOrDefaultAsync(i => i.Code == code, ct);
         if (invite is null) return Problems.NotFound("Convite não encontrado.");
@@ -282,6 +288,8 @@ public static partial class CommunityEndpoints
         if (await db.Memberships.AnyAsync(m => m.CommunityId == invite.CommunityId && m.UserId == userId, ct))
             return TypedResults.Ok(new JoinResponse("member"));
         if (!invite.IsUsable(clock.GetUtcNow())) return Problems.Conflict("Este convite expirou ou atingiu o limite de usos.", "invite_unusable");
+        var invited = await db.Communities.SingleAsync(c => c.Id == invite.CommunityId, ct);
+        if (await EntryBlockAsync(db, invited, userId, confirmAge == true, clock, ct) is { } blocked) return blocked;
 
         invite.Uses++;
         await AddMemberAsync(db, invite.CommunityId, userId, ct, save: false);
@@ -355,6 +363,23 @@ public static partial class CommunityEndpoints
         if (error is not null) return (null, error);
         return access!.Has(permission) ? (access, null) : (null, Problems.Forbidden());
     }
+
+    /// <summary>Entry rules: banned users stay out; +16/+18 communities need the age in the sign-up and, for +18, a declaration.</summary>
+    private static async Task<IResult?> EntryBlockAsync(AppDbContext db, Community community, Guid userId, bool confirmedAge, TimeProvider clock, CancellationToken ct)
+    {
+        if (await db.CommunityBans.AnyAsync(b => b.CommunityId == community.Id && b.UserId == userId, ct))
+            return Problems.Forbidden("Você foi banido desta comunidade.");
+        if (community.ContentRating == ContentRating.Free) return null;
+        var birth = await db.Users.Where(u => u.Id == userId).Select(u => u.BirthDate).SingleAsync(ct);
+        var age = AgeOn(birth, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+        var minimum = community.ContentRating == ContentRating.Eighteen ? 18 : 16;
+        if (age < minimum) return Problems.Forbidden($"Esta comunidade é para maiores de {minimum} anos.");
+        if (community.ContentRating == ContentRating.Eighteen && !confirmedAge)
+            return Problems.Conflict("Confirme que você é maior de 18 anos para entrar.", "age_confirmation_required");
+        return null;
+    }
+
+    public static int AgeOn(DateOnly birth, DateOnly today) => today.Year - birth.Year - (today < birth.AddYears(today.Year - birth.Year) ? 1 : 0);
 
     private static async Task AddMemberAsync(AppDbContext db, Guid communityId, Guid userId, CancellationToken ct, bool save = true)
     {

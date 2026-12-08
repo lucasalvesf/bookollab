@@ -10,6 +10,7 @@ public enum NotificationType
     ChapterApproval,
     ChapterDecision,
     RemovedFromCommunity,
+    Moderation,
 }
 
 /// <summary>In-app notification. <see cref="Link"/> is an app route (e.g. "/cenas/{id}").</summary>

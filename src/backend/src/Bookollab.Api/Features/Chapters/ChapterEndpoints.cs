@@ -203,6 +203,7 @@ public static class ChapterEndpoints
     {
         var (access, error) = await CommunityEndpoints.RequireAsync(slug, CommunityPermission.WriteChapters, user, perms, ct);
         if (error is not null) return error;
+        if (access!.MutedProblem(clock) is { } muted) return muted;
         var validation = Validate(req.Title, req.Content);
         if (validation is not null) return validation;
         var communityId = access!.Community.Id;
@@ -307,6 +308,7 @@ public static class ChapterEndpoints
     {
         var (chapter, access, error) = await LoadAsync(id, user, db, perms, ct);
         if (error is not null) return error;
+        if (access!.MutedProblem(clock) is { } muted) return muted;
         var userId = user.UserId();
         if (chapter!.AuthorUserId != userId) return Problems.Forbidden("Só o autor pode publicar.");
         if (chapter.Status is ChapterStatus.Draft or ChapterStatus.Rejected)

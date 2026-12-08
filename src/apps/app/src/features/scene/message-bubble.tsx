@@ -9,6 +9,7 @@ import { api } from '@/api/client';
 import { unwrap } from '@/api/hooks';
 import { Avatar } from '@/components/avatar';
 import { ContextMenu, useMenu, type MenuItem } from '@/components/menu';
+import { useModeration } from '@/components/moderation';
 import { fileUrl } from '@/lib/files';
 import { splitMentions } from '@/lib/links';
 import { useOpenTarget } from '@/components/community-drawer';
@@ -37,6 +38,7 @@ export function MessageBubble({
   const { colors } = useTheme();
   const openTarget = useOpenTarget(scene.communitySlug);
   const { openMenu, toast } = useMenu();
+  const { reportItem } = useModeration(scene.communitySlug);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(action.content ?? '');
   const [showHistory, setShowHistory] = useState(false);
@@ -51,6 +53,7 @@ export function MessageBubble({
   const items: MenuItem[] = [
     { label: 'Copiar texto', icon: Copy, hidden: !action.content || action.deleted, onPress: () => void Clipboard.setStringAsync(action.content ?? '').then(() => toast('Texto copiado')) },
     { label: 'Editar', icon: Pencil, hidden: !canEdit, onPress: () => setEditing(true) },
+    { ...reportItem('SceneAction', action.id), hidden: mine || action.deleted },
     { label: showHistory ? 'Ocultar histórico' : 'Histórico de edições', icon: History, hidden: !canHistory, onPress: () => setShowHistory((v) => !v) },
     ...(canDelete
       ? (['separator', {

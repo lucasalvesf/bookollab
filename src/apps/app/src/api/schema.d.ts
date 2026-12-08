@@ -1460,6 +1460,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/communities/{slug}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListReports"];
+        put?: never;
+        post: operations["CreateReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResolveReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/moderation/sanctions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListSanctions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/moderation/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ModerationLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/members/{userId}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MuteMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/members/{userId}/unmute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UnmuteMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/members/{userId}/ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BanMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/bans/{userId}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UnbanMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetContentRating"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1478,6 +1622,9 @@ export interface components {
             key: string;
             label: string;
             value: null | string;
+        };
+        BanRequest: {
+            reason: null | string;
         };
         /** @enum {unknown} */
         BaseRoleKind: "Owner" | "Staff" | "Narrator" | "Player" | "Custom";
@@ -1738,6 +1885,12 @@ export interface components {
             expiresInDays: null | number;
             /** Format: int32 */
             maxUses: null | number;
+        };
+        CreateReportRequest: {
+            targetKind: components["schemas"]["ReportTargetKind"];
+            /** Format: uuid */
+            targetId: string;
+            reason: string;
         };
         CreateSceneRequest: {
             title: string;
@@ -2024,9 +2177,28 @@ export interface components {
             avatarKey: null | string;
             roles: string[];
         };
+        /** @enum {unknown} */
+        ModerationActionKind: "Mute" | "Unmute" | "Kick" | "Ban" | "Unban" | "ReportResolved" | "ReportDismissed" | "ContentRemoved" | "RatingChanged";
+        ModerationEntryDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ModerationActionKind"];
+            actorName: string;
+            targetName: null | string;
+            reason: null | string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         MoveToFolderRequest: {
             /** Format: uuid */
             folderId: null | string;
+        };
+        MuteRequest: {
+            /** Format: int32 */
+            minutes: number;
+            reason: null | string;
         };
         MyAccess: {
             roleName: string;
@@ -2052,7 +2224,7 @@ export interface components {
             unreadCount: number;
         };
         /** @enum {unknown} */
-        NotificationType: "YourTurn" | "SceneInvite" | "SceneJoinRequest" | "SceneJoinDecision" | "Mention" | "ChapterApproval" | "ChapterDecision" | "RemovedFromCommunity";
+        NotificationType: "YourTurn" | "SceneInvite" | "SceneJoinRequest" | "SceneJoinDecision" | "Mention" | "ChapterApproval" | "ChapterDecision" | "RemovedFromCommunity" | "Moderation";
         PageDto: {
             content: null | string;
             backgroundKey: null | string;
@@ -2113,6 +2285,9 @@ export interface components {
             kind: null | string;
             imageKey: null | string;
         };
+        RatingRequest: {
+            rating: components["schemas"]["ContentRating"];
+        };
         RefreshRequest: {
             refreshToken: string;
         };
@@ -2130,10 +2305,44 @@ export interface components {
         ReorderPinsRequest: {
             chapterIds: string[];
         };
+        ReportDto: {
+            /** Format: uuid */
+            id: string;
+            targetKind: components["schemas"]["ReportTargetKind"];
+            /** Format: uuid */
+            targetId: string;
+            targetLabel: null | string;
+            reason: string;
+            status: components["schemas"]["ReportStatus"];
+            /** Format: uuid */
+            reporterUserId: string;
+            reporterName: string;
+            /** Format: uuid */
+            targetUserId: null | string;
+            targetUserName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            handledByName: null | string;
+            /** Format: date-time */
+            handledAt: null | string;
+            resolution: null | string;
+        };
+        /** @enum {unknown} */
+        ReportStatus: "Open" | "Resolved" | "Dismissed";
+        /** @enum {unknown} */
+        ReportTargetKind: "Chapter" | "SceneAction" | "Character" | "Sheet" | "Member";
         ResetPasswordRequest: {
             email: string;
             token: string;
             newPassword: string;
+        };
+        ResolveReportRequest: {
+            dismiss: boolean;
+            note: null | string;
+            removeContent: boolean;
+            /** Format: int32 */
+            muteMinutes: null | number;
+            ban: boolean;
         };
         RevisionDto: {
             content: string;
@@ -2145,6 +2354,22 @@ export interface components {
             id: string;
             name: string;
             baseKind: components["schemas"]["BaseRoleKind"];
+        };
+        SanctionedMemberDto: {
+            /** Format: uuid */
+            userId: string;
+            userName: string;
+            displayName: string;
+            avatarKey: null | string;
+            reason: null | string;
+            /** Format: date-time */
+            until: null | string;
+            /** Format: date-time */
+            since: null | string;
+        };
+        SanctionsDto: {
+            muted: components["schemas"]["SanctionedMemberDto"][];
+            banned: components["schemas"]["SanctionedMemberDto"][];
         };
         SaveCharacterRequest: {
             name: string;
@@ -3118,7 +3343,9 @@ export interface operations {
     };
     JoinCommunity: {
         parameters: {
-            query?: never;
+            query?: {
+                confirmAge?: boolean;
+            };
             header?: never;
             path: {
                 slug: string;
@@ -3415,7 +3642,9 @@ export interface operations {
     };
     AcceptInvite: {
         parameters: {
-            query?: never;
+            query?: {
+                confirmAge?: boolean;
+            };
             header?: never;
             path: {
                 code: string;
@@ -5205,6 +5434,239 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ActivityDto"][];
                 };
+            };
+        };
+    };
+    ListReports: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ReportStatus"];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportDto"][];
+                };
+            };
+        };
+    };
+    CreateReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ResolveReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveReportRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListSanctions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SanctionsDto"];
+                };
+            };
+        };
+    };
+    ModerationLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationEntryDto"][];
+                };
+            };
+        };
+    };
+    MuteMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MuteRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UnmuteMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BanMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BanRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UnbanMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SetContentRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

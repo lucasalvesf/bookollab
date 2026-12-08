@@ -141,3 +141,9 @@ Pedido em `docs-aux/prompt aux/prompt/prompt melhorias13-11-26.md`. Regras em `v
 - [ ] Backplane Redis para o SignalR quando houver mais de uma instância da API.
 - [ ] Testes automatizados do app (Jest + Testing Library; Playwright para a web).
 - [ ] Botão "copiar link" nos convites; manter o convite ao fazer login a partir dele.
+
+## Marco 3: pendências da moderação (2026-12-08)
+- [ ] Denúncia com texto livre além do motivo da lista.
+- [ ] Denunciar também personagens e fichas direto das páginas delas (a API já aceita; falta o item no menu dessas páginas).
+- [ ] Moderação global: denúncias de conteúdo ilegal, banir conta da plataforma, remover comunidade (Painel da Staff Global, parte 1).
+- [ ] Restante do Marco 3: cargos livres e flags por membro, aprovação de Capítulos por jogador, regras de personagem (limites e inatividade), personalização de locais de cena e terminologia.

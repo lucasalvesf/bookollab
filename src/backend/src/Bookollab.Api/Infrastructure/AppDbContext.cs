@@ -35,6 +35,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Domain.Mechanics.InventoryItem> InventoryItems => Set<Domain.Mechanics.InventoryItem>();
     public DbSet<FeaturedItem> FeaturedItems => Set<FeaturedItem>();
     public DbSet<PinnedPost> PinnedPosts => Set<PinnedPost>();
+    public DbSet<Domain.Moderation.Report> Reports => Set<Domain.Moderation.Report>();
+    public DbSet<Domain.Moderation.ModerationEntry> ModerationEntries => Set<Domain.Moderation.ModerationEntry>();
+    public DbSet<Domain.Moderation.CommunityBan> CommunityBans => Set<Domain.Moderation.CommunityBan>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {

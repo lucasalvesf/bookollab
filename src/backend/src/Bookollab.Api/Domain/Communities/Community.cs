@@ -179,6 +179,10 @@ public sealed class Membership
     public string? Bio { get; set; }
     public string? AvatarKey { get; set; }
     public string? CoverKey { get; set; }
+
+    /// <summary>Muted/suspended: cannot post until this moment (moderation).</summary>
+    public DateTimeOffset? MutedUntil { get; set; }
+    public string? MuteReason { get; set; }
 }
 
 public sealed class JoinRequest

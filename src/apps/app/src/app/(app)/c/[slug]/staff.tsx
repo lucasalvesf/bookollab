@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BookMarked, Check, Plus, Dices, FileCheck2, IdCard, LayoutList, Link2, Paintbrush, Pin, UserPlus, X } from 'lucide-react-native';
+import { BookMarked, Ban, Check, Flag, History, Plus, ShieldAlert, Dices, FileCheck2, IdCard, LayoutList, Link2, Paintbrush, Pin, UserPlus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -14,6 +14,7 @@ import { CommunityCover } from '@/components/community';
 import { AppearanceAdmin, PinsAdmin, SectionsAdmin, ThemeAdmin } from '@/components/community-admin';
 import { EncyclopediaAdmin } from '@/components/encyclopedia-admin';
 import { MechanicsAdmin } from '@/components/mechanics';
+import { ModerationLogAdmin, RatingAdmin, ReportsAdmin, SanctionsAdmin } from '@/components/moderation';
 import { Empty, Loadable, Row, Section, ToggleRow } from '@/components/layout';
 import { SettingsLayout, type SettingsPage } from '@/components/settings';
 import { Button, Field, Notice } from '@/components/ui';
@@ -38,6 +39,12 @@ export default function StaffScreen() {
     queryFn: () => unwrap(api.GET('/communities/{slug}/join-requests', { params: { path: { slug } } })),
   });
 
+  const reports = useQuery({
+    queryKey: ['reports', slug, 'Open'],
+    enabled: !!community.data?.me?.permissions.includes('ModerateContent'),
+    queryFn: () => unwrap(api.GET('/communities/{slug}/reports', { params: { path: { slug }, query: { status: 'Open' } } })),
+  });
+
   return (
     <Loadable query={community}>
       {(c) => {
@@ -58,6 +65,10 @@ export default function StaffScreen() {
           { key: 'encyclopedia', group: 'Conteúdo', title: 'Enciclopédia', icon: BookMarked, keywords: 'pastas modelos fichas livres wiki', description: 'Pastas, modelos de ficha e regras da enciclopédia.', render: () => <EncyclopediaAdmin slug={slug} /> },
           { key: 'sheet', group: 'Conteúdo', title: 'Ficha de personagem', icon: IdCard, keywords: 'campos ficha personagem atributos raça classe', description: 'Campos que todo personagem desta comunidade preenche. Campos numéricos viram atributos.', render: () => <SheetEditor slug={slug} initial={c.sheetFields} /> },
           { key: 'mechanics', group: 'Jogo', title: 'Mecânicas de RPG', icon: Dices, keywords: 'dados rolagem atributos inventário itens', description: 'Ligue o que a comunidade usa: mais regras ou mais literária.', render: () => <MechanicsAdmin slug={slug} /> },
+          { key: 'reports', group: 'Moderação', title: 'Denúncias', icon: Flag, keywords: 'denúncia reportar fila abuso spam', description: 'Conteúdo e membros denunciados pelos jogadores, para você analisar.', badge: reports.data?.length, render: () => <ReportsAdmin slug={slug} canSanction={perms.has('ModerateMembers')} /> },
+          { key: 'sanctions', group: 'Moderação', title: 'Silenciados e banidos', icon: Ban, keywords: 'silenciar suspender banir expulsar punição', description: 'Quem está impedido de postar ou de entrar, com o botão de desfazer.', render: () => <SanctionsAdmin slug={slug} /> },
+          { key: 'modlog', group: 'Moderação', title: 'Registro de moderação', icon: History, keywords: 'registro histórico log auditoria quem fez', description: 'Quem fez o quê, quando e por quê.', render: () => <ModerationLogAdmin slug={slug} /> },
+          { key: 'rating', group: 'Moderação', title: 'Classificação de conteúdo', icon: ShieldAlert, keywords: 'idade +18 +16 livre classificação maiores', description: 'Livre, +16 ou +18: quem pode entrar na comunidade.', render: () => <RatingAdmin slug={slug} current={c.contentRating} /> },
         ];
         const allowed: Record<string, boolean> = {
           appearance: manage,
@@ -69,6 +80,10 @@ export default function StaffScreen() {
           encyclopedia: manage,
           sheet: manage,
           mechanics: manage,
+          reports: perms.has('ModerateContent'),
+          sanctions: perms.has('ModerateMembers'),
+          modlog: perms.has('ModerateMembers'),
+          rating: manage,
         };
         return (
           <SettingsLayout
